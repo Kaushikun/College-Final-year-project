@@ -1,0 +1,45 @@
+{
+  "scope_disclaimer": "MRL Eye Dataset is used ONLY to cross-check the auxiliary eye-state CNN component (open vs. closed eye crop classification) on its 22 train / 8 val / 7 test subject-disjoint split. It is NOT used as evidence of temporal driver drowsiness detection.",
+  "available_in_legacy_repo": true,
+  "mrl_eye_cnn": {
+    "accuracy": 0.8975,
+    "precision_closed": 0.8011,
+    "recall_closed": 0.9512,
+    "f1_closed": 0.8697,
+    "roc_auc_open": 0.9774,
+    "decision_threshold": 0.099611,
+    "confusion_matrix": [
+      [
+        2223,
+        114
+      ],
+      [
+        552,
+        3610
+      ]
+    ],
+    "classification_report": "              precision    recall  f1-score   support\n\n      closed       0.80      0.95      0.87      2337\n        open       0.97      0.87      0.92      4162\n\n    accuracy                           0.90      6499\n   macro avg       0.89      0.91      0.89      6499\nweighted avg       0.91      0.90      0.90      6499\n"
+  },
+  "mrl_eye_tta_and_ensemble": {
+    "method": "CNN with horizontal-flip test-time augmentation",
+    "settings_path": "C:\\Users\\moham\\Music\\Desktop\\OneDrive\\Desktop\\project-final\\driver-drowsiness-detection\\results\\models\\mrl_eye_state_cnn_tta.json",
+    "test": {
+      "accuracy": 0.9028,
+      "precision_closed": 0.8149,
+      "recall_closed": 0.9439,
+      "f1_closed": 0.8747,
+      "roc_auc_open": 0.9775,
+      "decision_threshold": 0.085175,
+      "confusion_matrix": [
+        [
+          2206,
+          131
+        ],
+        [
+          501,
+          3661
+        ]
+      ]
+    }
+  }
+}

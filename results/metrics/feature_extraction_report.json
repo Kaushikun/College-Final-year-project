@@ -1,0 +1,28 @@
+{
+  "backend": "mediapipe_tasks_face_landmarker",
+  "workers": 4,
+  "total_frames": 18000,
+  "elapsed_sec": 370.54,
+  "no_face_policy": "carry_forward_and_flag",
+  "max_missing_streak": 10,
+  "overall_detection_success_rate": 0.98828,
+  "overall_detection_failure_rate": 0.01172,
+  "failure_rate_by_subject": {
+    "001": 0.00748,
+    "002": 0.02825,
+    "005": 0.00235,
+    "006": 0.00923
+  },
+  "failure_rate_by_eyewear": {
+    "glasses": 0.00798,
+    "noglasses": 0.01643
+  },
+  "failure_rate_by_behavior": {
+    "nonsleepyCombination": 0.03328,
+    "sleepyCombination": 0.0004,
+    "slowBlinkWithNodding": 0.00145,
+    "yawning": 0.0
+  },
+  "csv_path": "C:\\Users\\Kaushikan\\Desktop\\final year projecct\\Driver-Drowsiness-ML-v2\\data\\features\\nthu_all_features.csv",
+  "npz_path": "C:\\Users\\Kaushikan\\Desktop\\final year projecct\\Driver-Drowsiness-ML-v2\\data\\features\\nthu_all_features.npz"
+}

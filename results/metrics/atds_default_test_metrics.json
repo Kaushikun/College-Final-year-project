@@ -1,0 +1,11 @@
+{
+  "alpha": 0.35,
+  "threshold": 0.6,
+  "sustained_seconds": 1.5,
+  "cooldown_seconds": 6.0,
+  "f1": 0.5852828583581454,
+  "false_alarm_rate": 0.5445344129554656,
+  "mean_detection_delay_sec": 2.7811594202898555,
+  "total_alerts": 71,
+  "false_alert_events": 27
+}

@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Robustness breakdown across real NTHU-DDD eyewear/behavior labels and clearly labeled synthetic augmentations.}
+\label{tab:robustness}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrrrr}
+\toprule
+Source & Category & Condition & Windows & accuracy & precision & recall & specificity & f1 & roc\_auc \\
+\midrule
+Real (NTHU-DDD) & Eyewear & glasses & 961 & 0.584800 & 0.591800 & 0.910100 & 0.138300 & 0.717200 & 0.714400 \\
+Real (NTHU-DDD) & Eyewear & noglasses & 1152 & 0.503500 & 0.498600 & 0.964900 & 0.053200 & 0.657500 & 0.741400 \\
+Real (NTHU-DDD) & Behavior / Movement & nonsleepyCombination & 762 & 0.108900 & 0.000000 & 0.000000 & 0.108900 & 0.000000 & NaN \\
+Real (NTHU-DDD) & Behavior / Movement & sleepyCombination & 579 & 0.839400 & 0.900000 & 0.925700 & 0.000000 & 0.912700 & 0.722900 \\
+Real (NTHU-DDD) & Behavior / Movement & slowBlinkWithNodding & 399 & 0.877200 & 0.876600 & 1.000000 & 0.039200 & 0.934200 & 0.755700 \\
+Real (NTHU-DDD) & Behavior / Movement & yawning & 373 & 0.597900 & 0.650000 & 0.877000 & 0.016500 & 0.746600 & 0.462300 \\
+Real (Clean Ref Subset) & Lighting / Noise / Occlusion & clean\_subset\_ref & 369 & 0.468800 & 0.421400 & 0.917800 & 0.174900 & 0.577600 & 0.606700 \\
+Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_low\_light & 369 & 0.393000 & 0.368200 & 0.746600 & 0.161400 & 0.493200 & 0.448100 \\
+Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_gaussian\_noise & 369 & 0.596200 & 0.492300 & 0.657500 & 0.556100 & 0.563000 & 0.634600 \\
+Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_occlusion\_patch & 369 & 0.748000 & 0.907700 & 0.404100 & 0.973100 & 0.559200 & 0.914000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

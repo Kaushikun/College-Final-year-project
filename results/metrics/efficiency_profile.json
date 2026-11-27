@@ -1,0 +1,76 @@
+{
+  "system_metadata": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.3",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_total_gb": 7.73,
+    "gpu_available": false,
+    "gpu_name": "None (CPU only)",
+    "torch_threads_configured": 4,
+    "versions": {
+      "torch": "2.13.0+cpu",
+      "xgboost": "3.4.1",
+      "scikit_learn": "1.9.1",
+      "mediapipe": "0.10.35",
+      "opencv": "5.0.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "peak_rss_memory_mb": 435.51,
+  "warmup_runs": 20,
+  "timed_runs": 200,
+  "stage_breakdown_ms": {
+    "landmark_extraction": {
+      "mean_ms": 32.8287,
+      "p50_ms": 34.4098,
+      "p95_ms": 40.0752,
+      "p99_ms": 42.1526,
+      "fps_equivalent": 30.46
+    },
+    "feature_computation_21d": {
+      "mean_ms": 2.7153,
+      "p50_ms": 2.7811,
+      "p95_ms": 3.3946,
+      "p99_ms": 4.2867,
+      "fps_equivalent": 368.28
+    },
+    "gru_inference": {
+      "mean_ms": 7.4305,
+      "p50_ms": 7.0845,
+      "p95_ms": 11.0335,
+      "p99_ms": 15.6092,
+      "fps_equivalent": 134.58
+    },
+    "xgboost_inference": {
+      "mean_ms": 2.9502,
+      "p50_ms": 2.3705,
+      "p95_ms": 5.1382,
+      "p99_ms": 13.0804,
+      "fps_equivalent": 338.96
+    },
+    "atds_alert_logic": {
+      "mean_ms": 0.0741,
+      "p50_ms": 0.0735,
+      "p95_ms": 0.102,
+      "p99_ms": 0.1158,
+      "fps_equivalent": 13500.56
+    },
+    "downstream_temporal_classifier_only": {
+      "mean_ms": 10.4547,
+      "p50_ms": 9.5904,
+      "p95_ms": 17.3455,
+      "p99_ms": 25.4929,
+      "fps_equivalent": 95.65
+    },
+    "end_to_end_full_pipeline": {
+      "mean_ms": 45.9987,
+      "p50_ms": 46.9835,
+      "p95_ms": 60.2445,
+      "p99_ms": 69.2437,
+      "fps_equivalent": 21.74
+    }
+  },
+  "clarification_on_190_fps_claim": "Downstream temporal sequence inference (GRU + XGBoost + ATDS on buffered 30x21 vectors) achieves 95.7 FPS on CPU (10.455 ms/frame), while full end-to-end camera-to-alert throughput including MediaPipe FaceLandmarker per-frame extraction is 21.7 FPS (46.00 ms/frame)."
+}

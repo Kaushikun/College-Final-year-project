@@ -1,0 +1,57 @@
+{
+  "dataset": "NTHU-DDD (ikhlaselhamly/nthu-ddd)",
+  "folds": [
+    {
+      "fold": 1,
+      "train_subjects": [
+        "005",
+        "006"
+      ],
+      "val_subjects": [
+        "002"
+      ],
+      "test_subjects": [
+        "001"
+      ]
+    },
+    {
+      "fold": 2,
+      "train_subjects": [
+        "001",
+        "006"
+      ],
+      "val_subjects": [
+        "005"
+      ],
+      "test_subjects": [
+        "002"
+      ]
+    },
+    {
+      "fold": 3,
+      "train_subjects": [
+        "001",
+        "002"
+      ],
+      "val_subjects": [
+        "006"
+      ],
+      "test_subjects": [
+        "005"
+      ]
+    },
+    {
+      "fold": 4,
+      "train_subjects": [
+        "002",
+        "005"
+      ],
+      "val_subjects": [
+        "001"
+      ],
+      "test_subjects": [
+        "006"
+      ]
+    }
+  ]
+}

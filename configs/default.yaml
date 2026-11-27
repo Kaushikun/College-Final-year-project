@@ -1,0 +1,82 @@
+project:
+  name: "Adaptive Lightweight Temporal Driver Drowsiness Detection"
+  seeds: [42, 123, 2026]
+  primary_seed: 42
+  num_threads: 4
+
+paths:
+  nthu_ddd_root: "C:/Users/Kaushikan/.cache/kagglehub/datasets/ikhlaselhamly/nthu-ddd/versions/1/NTHU-DDD"
+  face_landmarker_task: "assets/face_landmarker.task"
+  legacy_repo_root: "../Driver-Drowsiness-ML"
+  data_dir: "data"
+  manifests_dir: "data/manifests"
+  features_dir: "data/features"
+  sequences_dir: "data/sequences"
+  results_dir: "results"
+
+data_prep:
+  # NTHU-DDD (ikhlaselhamly/nthu-ddd) contains 4 subjects: 001, 002, 005, 006.
+  # Subject 006 has glasses only and no yawning video, so 005 (which has both glasses/noglasses
+  # and all 4 behaviors) is used as the primary held-out test driver, while 4-fold LOSO
+  # evaluates every subject as test.
+  split:
+    train_subjects: ["001", "002"]
+    val_subjects: ["006"]
+    test_subjects: ["005"]
+  max_frame_gap: 15           # Split contiguous runs if frame_idx jump > 15 (0.5s at 30 FPS)
+  nominal_fps: 30.0
+  train_budget_frames: 900    # Contiguous-run training budget (~900 frames)
+  min_run_length: 45          # Minimum run length so W=15, 30, 45 all fit inside sampled runs
+  window_lengths: [15, 30, 45]
+  default_window_length: 30
+  stride_train: 1
+  stride_eval: 2
+
+features:
+  dim: 21
+  ear_threshold: 0.21
+  mar_threshold: 0.60
+  ear_consec_frames: 3
+  perclos_window_sec: 10.0
+  rolling_window_frames: 15
+  no_face_policy: "carry_forward_and_flag"  # carry last valid state up to max_missing_streak, else neutral default
+  max_missing_streak: 10
+
+models:
+  gru:
+    hidden_dim: 64
+    num_layers: 2
+    dropout: 0.25
+    lr: 0.001
+    weight_decay: 0.001
+    epochs: 20
+    batch_size: 64
+    patience: 5
+  xgboost:
+    max_depth: 3
+    n_estimators: 150
+    learning_rate: 0.05
+    subsample: 0.85
+    colsample_bytree: 0.6
+    reg_lambda: 5.0
+    min_child_weight: 5
+  grid_search:
+    layers: [1, 2, 3]
+    hidden_dims: [32, 64, 128]
+    window_lengths: [15, 30, 45]
+
+atds:
+  alpha: 0.35                 # Exponential smoothing factor
+  threshold: 0.60             # Detection threshold on D*_t
+  sustained_seconds: 1.5      # Sustained detection duration before alert
+  cooldown_seconds: 6.0       # Cooldown period between alerts
+  sweep:
+    alphas: [0.15, 0.25, 0.35, 0.50, 0.70, 0.90]
+    thresholds: [0.35, 0.45, 0.50, 0.55, 0.60, 0.65, 0.75]
+    sustained_seconds: [0.5, 1.0, 1.5, 2.0, 3.0]
+    cooldown_seconds: [2.0, 4.0, 6.0, 10.0]
+
+benchmark:
+  warmup_runs: 20
+  timed_runs: 200
+  cpu_threads: 4

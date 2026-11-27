@@ -1,0 +1,23 @@
+{
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.14.3",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_total_gb": 7.73,
+    "gpu_available": false,
+    "gpu_name": "None (CPU only)",
+    "torch_threads_configured": 4,
+    "versions": {
+      "torch": "2.13.0+cpu",
+      "xgboost": "3.4.1",
+      "scikit_learn": "1.9.1",
+      "mediapipe": "0.10.35",
+      "opencv": "5.0.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "total_3seed_comparison_train_time_sec": 232.15,
+  "note": "All models trained on CPU (no CUDA GPU present on this machine)."
+}

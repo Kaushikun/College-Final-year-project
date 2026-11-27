@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Segment-block bootstrap (1000 resamples) and paired statistical tests comparing Proposed GRU+XGBoost against each baseline.}
+\label{tab:statistical_significance}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrlrlll}
+\toprule
+Baseline & Delta\_F1\_Mean & Delta\_F1\_95CI & Delta\_AUC\_Mean & Delta\_AUC\_95CI & Paired\_t\_p & Wilcoxon\_p \\
+\midrule
+Plain GRU & 0.010200 & [-0.0135, 0.0365] & 0.020100 & [-0.0534, 0.1132] & 6.9790e-114 & 5.9449e-95 \\
+LSTM & -0.004700 & [-0.0230, 0.0148] & -0.052700 & [-0.1228, 0.0178] & 6.9208e-47 & 1.1115e-43 \\
+1D-TCN & 0.002900 & [-0.0376, 0.0496] & 0.059100 & [-0.1094, 0.2196] & 4.1907e-05 & 1.3209e-03 \\
+XGBoost (Window Stats) & -0.111700 & [-0.2177, -0.0275] & -0.125400 & [-0.2011, -0.0539] & 0.0000e+00 & 3.3259e-165 \\
+ST-GCN (22-Node Graph) & 0.050200 & [-0.0170, 0.1327] & 0.085100 & [-0.0564, 0.2471] & 2.5039e-223 & 3.4636e-153 \\
+Temporal Transformer & -0.083300 & [-0.1199, -0.0499] & -0.016500 & [-0.1877, 0.1023] & 0.0000e+00 & 3.3259e-165 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

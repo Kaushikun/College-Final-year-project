@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "subject_disjoint_ok": true,
+  "path_disjoint_ok": true,
+  "window_subject_purity_ok": true,
+  "window_clip_purity_ok": true,
+  "window_label_purity_ok": true,
+  "window_temporal_order_ok": true,
+  "window_gap_ok": true,
+  "train_subjects": [
+    "001",
+    "002"
+  ],
+  "val_subjects": [
+    "006"
+  ],
+  "test_subjects": [
+    "005"
+  ],
+  "overlapping_subjects": [],
+  "overlapping_paths_count": 0,
+  "total_windows_checked": 3130,
+  "violations": []
+}

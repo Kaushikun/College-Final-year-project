@@ -1,0 +1,11 @@
+Source,Category,Condition,Windows,accuracy,precision,recall,specificity,f1,roc_auc,tn,fp,fn,tp,threshold,Face_Detect_Rate
+Real (NTHU-DDD),Eyewear,glasses,961,0.5848,0.5918,0.9101,0.1383,0.7172,0.7144,56,349,50,506,0.16,
+Real (NTHU-DDD),Eyewear,noglasses,1152,0.5035,0.4986,0.9649,0.0532,0.6575,0.7414,31,552,20,549,0.16,
+Real (NTHU-DDD),Behavior / Movement,nonsleepyCombination,762,0.1089,0.0,0.0,0.1089,0.0,,83,679,0,0,0.16,
+Real (NTHU-DDD),Behavior / Movement,sleepyCombination,579,0.8394,0.9,0.9257,0.0,0.9127,0.7229,0,54,39,486,0.16,
+Real (NTHU-DDD),Behavior / Movement,slowBlinkWithNodding,399,0.8772,0.8766,1.0,0.0392,0.9342,0.7557,2,49,0,348,0.16,
+Real (NTHU-DDD),Behavior / Movement,yawning,373,0.5979,0.65,0.877,0.0165,0.7466,0.4623,2,119,31,221,0.16,
+Real (Clean Ref Subset),Lighting / Noise / Occlusion,clean_subset_ref,369,0.4688,0.4214,0.9178,0.1749,0.5776,0.6067,39,184,12,134,0.16,0.9956
+Synthetic Augmentation,Lighting / Noise / Occlusion,synthetic_low_light,369,0.393,0.3682,0.7466,0.1614,0.4932,0.4481,36,187,37,109,0.16,0.989
+Synthetic Augmentation,Lighting / Noise / Occlusion,synthetic_gaussian_noise,369,0.5962,0.4923,0.6575,0.5561,0.563,0.6346,124,99,50,96,0.16,0.9406
+Synthetic Augmentation,Lighting / Noise / Occlusion,synthetic_occlusion_patch,369,0.748,0.9077,0.4041,0.9731,0.5592,0.914,217,6,87,59,0.16,0.9813

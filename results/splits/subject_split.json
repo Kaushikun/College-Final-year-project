@@ -1,0 +1,57 @@
+{
+  "dataset_root": "C:\\Users\\Kaushikan\\.cache\\kagglehub\\datasets\\ikhlaselhamly\\nthu-ddd\\versions\\1\\NTHU-DDD",
+  "total_subjects_in_dataset": 4,
+  "all_subjects": [
+    "001",
+    "002",
+    "005",
+    "006"
+  ],
+  "split_justification": "ikhlaselhamly/nthu-ddd contains 4 distinct subjects (001, 002, 005, 006), whereas the original 22/8/7 split (37 subjects) belonged to the MRL Eye Dataset for eye-state CNN pretraining. For NTHU-DDD we assign 2 subjects to train (001, 002), 1 to val (006), and 1 to test (005, which contains both glasses and noglasses and all 4 behaviors), supplemented by 4-fold LOSO cross-validation.",
+  "train_subjects": [
+    "001",
+    "002"
+  ],
+  "val_subjects": [
+    "006"
+  ],
+  "test_subjects": [
+    "005"
+  ],
+  "train_budget_frames_count": 885,
+  "train_budget_runs_count": 16,
+  "train_budget_class_counts": {
+    "notdrowsy": 448,
+    "drowsy": 437
+  },
+  "train_budget_eyewear_counts": {
+    "noglasses": 448,
+    "glasses": 437
+  },
+  "train_full_frames_count": 10205,
+  "val_frames_count": 1842,
+  "test_frames_count": 5953,
+  "window_summary_budget900": {
+    "15": {
+      "train_windows": 661,
+      "train_drowsy": 325,
+      "train_notdrowsy": 336,
+      "val_windows": 756,
+      "test_windows": 2514
+    },
+    "30": {
+      "train_windows": 421,
+      "train_drowsy": 205,
+      "train_notdrowsy": 216,
+      "val_windows": 596,
+      "test_windows": 2113
+    },
+    "45": {
+      "train_windows": 181,
+      "train_drowsy": 85,
+      "train_notdrowsy": 96,
+      "val_windows": 459,
+      "test_windows": 1759
+    }
+  }
+}
