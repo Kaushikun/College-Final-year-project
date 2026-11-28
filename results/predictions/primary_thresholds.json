@@ -1,9 +1,9 @@
 {
-  "GRU+XGBoost (Proposed)": 0.16,
-  "Plain GRU": 0.32999999999999996,
-  "LSTM": 0.31,
-  "1D-TCN": 0.65,
+  "GRU+XGBoost (Proposed)": 0.47000000000000003,
+  "Plain GRU": 0.45,
+  "LSTM": 0.5,
+  "1D-TCN": 0.6499999999999999,
   "XGBoost (Window Stats)": 0.52,
-  "ST-GCN (22-Node Graph)": 0.41000000000000003,
-  "Temporal Transformer": 0.45999999999999996
+  "ST-GCN (22-Node Graph)": 0.49,
+  "Temporal Transformer": 0.46
 }

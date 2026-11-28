@@ -2,4 +2,4 @@ Feature_Set,Num_Features,Accuracy,Precision,Recall,Specificity,F1,ROC_AUC
 Eye Only (7),7,0.5248,0.5353,0.8151,0.1943,0.6462,0.595
 Eye + Mouth (10),10,0.5537,0.5537,0.8347,0.2338,0.6657,0.6503
 Eye + Mouth + Head Pose (16),16,0.5996,0.5894,0.8178,0.3512,0.685,0.6508
-All 21 Landmark Features,21,0.523,0.5306,0.9013,0.0921,0.668,0.7204
+All 21 Landmark Features,21,0.5495,0.5511,0.8293,0.2308,0.6622,0.7204

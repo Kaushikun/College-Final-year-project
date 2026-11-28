@@ -1,40 +1,41 @@
-# Architecture, Novelty, and Mathematical Continuity
+# Architecture, Novelty Framing, and Mathematical Continuity
 
-This document addresses **Reviewer 3 (R3.1)** and **Reviewer 4 (R4.2, R4.5)** by explicitly establishing the scientific contribution of the proposed **MediaPipe → 2-Layer GRU → XGBoost → ATDS** framework and linking the architectural components directly to their mathematical formulations.
+This document addresses **Reviewer 3 (R3.1)** and **Reviewer 4 (R4.2, R4.5)** by reframing the contribution honestly in light of our empirical benchmarks and providing smooth transitions between architectural components and their mathematical equations.
 
 ---
 
-## 1. Scientific Positioning & Novelty
+## 1. Honest Scientific Positioning & Reframed Contribution
 
-Prior driver drowsiness detectors fall into three paradigms:
-1. **Static geometric thresholds** (EAR/MAR/PERCLOS): fast on CPU, but brittle to inter-subject anatomy, eyewear glare, and transient head motion.
-2. **End-to-end 2D/3D CNNs or Vision Transformers**: high spatial capacity, but require GPUs or heavy quantization and conflate background lighting/identity with fatigue cues.
-3. **Pure recurrent networks (GRU/LSTM) with linear/softmax heads**: model temporal state transitions well, but rely on a single hyperplane in latent space $\mathbf{h}_T \in \mathbb{R}^{64}$ and can misclassify sharp non-linear physiological interactions (e.g., high $\text{MAR}$ yawning paired with normal $\text{EAR}$ vs. microsleep with low $\text{EAR}$ and negative $\theta_{\text{pitch}}$).
+Prior driver drowsiness pipelines suffer from two practical gaps: (i) raw-frame CNNs/ViTs require GPU acceleration or heavy quantization and entangle background appearance with fatigue cues, and (ii) single-frame landmark thresholds (EAR/MAR) trigger frequent false alarms on transient blinks and head turns.
 
-### Why Hybrid 2-Layer GRU + XGBoost?
-Our pipeline decouples **temporal sequence representation** from **non-linear multi-threshold decision partitioning**:
-- **Stage A (21-Dim Anatomical Dynamics)**: Converts 468 MediaPipe 3D landmarks into a compact, identity-invariant 21-dimensional biomechanical state vector $\mathbf{x}_t \in \mathbb{R}^{21}$ (see [docs/features.md](features.md)).
-- **Stage B (2-Layer GRU Temporal Encoder)**: Processes a 30-frame window $\mathbf{X}_t = [\tilde{\mathbf{x}}_{t-29}, \dots, \tilde{\mathbf{x}}_t] \in \mathbb{R}^{30 \times 21}$ via gated recurrent updates to summarize multi-second trajectory dynamics into a 64-dimensional latent vector $\mathbf{h}_t^{(2)} \in \mathbb{R}^{64}$.
-- **Stage C (Residual Concatenation + XGBoost Decision Head)**: Concatenates the learned temporal summary $\mathbf{h}_t^{(2)}$ with the instantaneous scaled frame state $\tilde{\mathbf{x}}_t$ and window mean $\bar{\mathbf{x}}_t$ to form $\mathbf{z}_t = [\mathbf{h}_t^{(2)} \parallel \tilde{\mathbf{x}}_t \parallel \bar{\mathbf{x}}_t] \in \mathbb{R}^{106}$. Gradient-boosted decision trees (`XGBoost`) learn orthogonal axis-aligned splits across both trajectory embeddings and instantaneous physiological cues, yielding calibrated probabilities $D_t = P(\text{drowsy} \mid \mathbf{z}_t)$ without sacrificing CPU throughput.
-- **Stage D (Adaptive Temporal Drowsiness Score, ATDS)**: Converts per-window probabilities $D_t$ into a causally smoothed, hysteresis-guarded alert state.
+Rather than claiming that a GRU encoder outperforms all tree-based or transformer baselines on small-subject datasets, **we position our contribution as a lightweight, purely CPU-runnable, causal drowsiness pipeline** combining:
+1. **Identity-invariant 21-dim landmark dynamics** extracted from 468 MediaPipe Face Mesh landmarks (`2.63 ms/frame` on CPU),
+2. **A causal temporal scoring stage** (comparing a 2-layer GRU + regularized XGBoost head against Window-Stats XGBoost, Plain GRU, LSTM, 1D-TCN, 22-node ST-GCN, and Temporal Transformer on identical subject-disjoint splits), and
+3. **The Adaptive Temporal Drowsiness Score (ATDS)** — a stateful exponential smoothing, persistence, and alert-cooldown controller (`0.072 ms/frame`) that converts frame/window probabilities into hysteresis-guarded driver alerts.
+
+### Empirical Trade-Off Found in Benchmarking
+Our controlled subject-disjoint evaluation on `NTHU-DDD` demonstrates an important, honest empirical finding:
+- On **4-fold Leave-One-Subject-Out (LOSO)** cross-validation across all 4 drivers (`001, 002, 005, 006`), `GRU+XGBoost` achieves **`0.8377 ± 0.0567` ROC-AUC** and **`0.6908 ± 0.0936` F1** (`0.7501` Acc, `0.7560` Specificity), outperforming `Plain GRU` (`0.7828` AUC), `LSTM` (`0.7964` AUC), `1D-TCN` (`0.7898` AUC), `ST-GCN` (`0.7667` AUC), and `Temporal Transformer` (`0.8346` AUC).
+- However, **`XGBoost (Window Stats)`** (using summary statistics over the 21 engineered features without a GRU) achieves **`0.8773 ± 0.0641` LOSO ROC-AUC** (and `0.8518 ± 0.0032` AUC under the 900-frame/2-subject training budget), outperforming the `GRU+XGBoost` hybrid in overall accuracy and AUC on this 4-subject dataset. Accordingly, we do **not** claim that the GRU is the sole source of predictive gain; instead, the primary practical contribution is the end-to-end CPU-friendly landmark-to-ATDS pipeline, where `Window-Stats XGBoost` and `GRU+XGBoost` represent fast interchangeable back-end scorers (`1.14 ms` vs. `6.88 ms` classifier inference).
 
 ---
 
 ## 2. Smooth Architectural-to-Mathematical Formulation
 
-### 2.1 From Landmark Dynamics to Latent State ($\mathbf{X}_t \mapsto \mathbf{h}_t^{(2)}$)
-At each step $\tau \in \{t - W + 1, \dots, t\}$ ($W = 30$), standardized input $\tilde{\mathbf{x}}_\tau \in \mathbb{R}^{21}$ updates each GRU layer $l \in \{1, 2\}$ via:
-$$\mathbf{r}_\tau^{(l)} = \sigma\!\left(\mathbf{W}_r^{(l)} \mathbf{u}_\tau^{(l)} + \mathbf{U}_r^{(l)} \mathbf{h}_{\tau-1}^{(l)} + \mathbf{b}_r^{(l)}\right)$$
-$$\mathbf{z}_\tau^{(l)} = \sigma\!\left(\mathbf{W}_z^{(l)} \mathbf{u}_\tau^{(l)} + \mathbf{U}_z^{(l)} \mathbf{h}_{\tau-1}^{(l)} + \mathbf{b}_z^{(l)}\right)$$
-$$\tilde{\mathbf{h}}_\tau^{(l)} = \tanh\!\left(\mathbf{W}_h^{(l)} \mathbf{u}_\tau^{(l)} + \mathbf{U}_h^{(l)} (\mathbf{r}_\tau^{(l)} \odot \mathbf{h}_{\tau-1}^{(l)}) + \mathbf{b}_h^{(l)}\right)$$
-$$\mathbf{h}_\tau^{(l)} = (1 - \mathbf{z}_\tau^{(l)}) \odot \mathbf{h}_{\tau-1}^{(l)} + \mathbf{z}_\tau^{(l)} \odot \tilde{\mathbf{h}}_\tau^{(l)}$$
-where $\mathbf{u}_\tau^{(1)} = \tilde{\mathbf{x}}_\tau$ and $\mathbf{u}_\tau^{(2)} = \text{Dropout}_{0.2}(\mathbf{h}_\tau^{(1)})$. Taking the final hidden state $\mathbf{h}_t^{(2)} \in \mathbb{R}^{64}$ preserves both short-term blink edges and multi-second fatigue drift.
+### 2.1 From 468 Facial Landmarks to 21-Dim Dynamics ($\mathbf{p}_i(t) \mapsto \tilde{\mathbf{x}}_t$)
+For each RGB frame $I_t$ at timestamp $t$, MediaPipe FaceLandmarker outputs 468 normalized coordinates $\tilde{\mathbf{p}}_i(t) \in [0, 1]^2 \times \mathbb{R}$, scaled to pixel coordinates $\mathbf{p}_i(t) = (W \tilde{x}_i, H \tilde{y}_i)$. As detailed in [docs/features.md](features.md), geometric ratios ($\text{EAR}_L, \text{EAR}_R, \overline{\text{EAR}}, \text{MAR}$), rolling closure counts ($\text{PERCLOS}$, blink rate/duration), `solvePnP` head Euler angles $(\theta_{\text{pitch}}, \theta_{\text{yaw}}, \theta_{\text{roll}})$, $\Delta t$-normalized velocities, and IOD-normalized landmark displacement statistics form the 21-dimensional vector $\mathbf{x}_t \in \mathbb{R}^{21}$. Standardization $\tilde{\mathbf{x}}_t = (\mathbf{x}_t - \boldsymbol{\mu}_{\text{train}}) \oslash \boldsymbol{\sigma}_{\text{train}}$ is fit strictly on the training split to prevent leakage.
 
-### 2.2 From Latent-Instantaneous Fusion to Probability ($\mathbf{z}_t \mapsto D_t$)
-Forming $\mathbf{z}_t = [\mathbf{h}_t^{(2)} \parallel \tilde{\mathbf{x}}_t \parallel \bar{\mathbf{x}}_t] \in \mathbb{R}^{106}$ allows the regularized boosted trees $\{f_m\}_{m=1}^M$ to combine slow temporal context with exact instantaneous measurements (such as sudden microsleep closure):
-$$\hat{y}_t = \sum_{m=1}^M f_m(\mathbf{z}_t), \qquad D_t = \frac{1}{1 + \exp(-\hat{y}_t)} \in (0, 1).$$
+### 2.2 From Standardized Sequence Windows to Latent State ($\mathbf{X}_t \mapsto \mathbf{h}_t^{(2)}$)
+A sliding window $\mathbf{X}_t = [\tilde{\mathbf{x}}_{t-W+1}, \dots, \tilde{\mathbf{x}}_t] \in \mathbb{R}^{W \times 21}$ ($W = 30$) is processed sequentially by a 2-layer GRU ($d_h = 64$, dropout $0.25$ between layers). At step $\tau$, layer $l \in \{1, 2\}$ updates its hidden state via reset gate $\mathbf{r}_\tau^{(l)}$ and update gate $\mathbf{z}_\tau^{(l)}$:
+$$\mathbf{r}_\tau^{(l)} = \sigma\!\left(\mathbf{W}_r^{(l)} \mathbf{u}_\tau^{(l)} + \mathbf{U}_r^{(l)} \mathbf{h}_{\tau-1}^{(l)} + \mathbf{b}_r^{(l)}\right), \qquad \mathbf{z}_\tau^{(l)} = \sigma\!\left(\mathbf{W}_z^{(l)} \mathbf{u}_\tau^{(l)} + \mathbf{U}_z^{(l)} \mathbf{h}_{\tau-1}^{(l)} + \mathbf{b}_z^{(l)}\right)$$
+$$\tilde{\mathbf{h}}_\tau^{(l)} = \tanh\!\left(\mathbf{W}_h^{(l)} \mathbf{u}_\tau^{(l)} + \mathbf{U}_h^{(l)} (\mathbf{r}_\tau^{(l)} \odot \mathbf{h}_{\tau-1}^{(l)}) + \mathbf{b}_h^{(l)}\right), \qquad \mathbf{h}_\tau^{(l)} = (1 - \mathbf{z}_\tau^{(l)}) \odot \mathbf{h}_{\tau-1}^{(l)} + \mathbf{z}_\tau^{(l)} \odot \tilde{\mathbf{h}}_\tau^{(l)}$$
+followed by layer normalization $\hat{\mathbf{h}}_t^{(2)} = \text{LayerNorm}(\mathbf{h}_t^{(2)}) \in \mathbb{R}^{64}$.
 
-### 2.3 From Instantaneous Probability to Causal Alert ($D_t \mapsto \text{Alert}_t$)
-To prevent transient blink or head-turn spikes from triggering spurious alarms, ATDS applies causal exponential smoothing followed by persistence and cooldown gating:
+### 2.3 From Trajectory & Instantaneous Features to Probability ($\mathbf{z}_t \mapsto D_t$)
+Concatenating the GRU latent summary $\hat{\mathbf{h}}_t^{(2)}$ with the current frame $\tilde{\mathbf{x}}_t$ and window mean $\bar{\mathbf{x}}_t = \frac{1}{W}\sum_{\tau} \tilde{\mathbf{x}}_\tau$ forms $\mathbf{z}_t = [\hat{\mathbf{h}}_t^{(2)} \parallel \tilde{\mathbf{x}}_t \parallel \bar{\mathbf{x}}_t] \in \mathbb{R}^{106}$ (whereas the `Window-Stats XGBoost` baseline forms $[\bar{\mathbf{x}}_t \parallel \mathbf{s}_t \parallel \min_t \parallel \max_t \parallel (\tilde{\mathbf{x}}_t - \tilde{\mathbf{x}}_{t-W+1})] \in \mathbb{R}^{105}$ directly without recurrent layers). An ensemble of regularized gradient-boosted trees $\{f_m\}_{m=1}^M$ yields instantaneous drowsiness probability:
+$$D_t = \frac{1}{1 + \exp\!\left(-\sum_{m=1}^M f_m(\mathbf{z}_t)\right)} \in (0, 1).$$
+
+### 2.4 From Instantaneous Probability to Causal Alert ($D_t \mapsto \text{Alert}_t$)
+To prevent transient blinks or single-window noise spikes from triggering false alarms, ATDS applies causal exponential smoothing followed by persistence and cooldown gating:
 $$D^*_t = \alpha D_t + (1 - \alpha) D^*_{t-1}, \qquad D^*_0 = 0$$
-A sustained drowsiness state is confirmed at time $t$ iff $D^*_\tau \ge \tau_{\text{ATDS}}$ continuously over $[t - T_{\text{sust}}, t]$. An audible/visual alert fires when confirmed drowsiness occurs and $(t - t_{\text{last\_alert}}) \ge T_{\text{cool}}$ (default $\alpha = 0.35$, $\tau_{\text{ATDS}} = 0.60$, $T_{\text{sust}} = 1.5\text{ s}$, $T_{\text{cool}} = 6.0\text{ s}$).
+A sustained drowsiness state is confirmed at time $t$ iff $D^*_\tau \ge \tau_{\text{ATDS}}$ continuously for $\Delta t \ge T_{\text{sust}}$; an alert triggers when confirmed drowsiness occurs and $(t - t_{\text{last\_alert}}) \ge T_{\text{cool}}$ (default $\alpha = 0.35$, $\tau_{\text{ATDS}} = 0.60$, $T_{\text{sust}} = 1.5\text{ s}$, $T_{\text{cool}} = 6.0\text{ s}$).

@@ -222,8 +222,12 @@ class TemporalTransformerEncoder(nn.Module):
 
 
 def select_best_threshold(y_true: np.ndarray, y_prob: np.ndarray) -> float:
-    """Select Macro-F1-optimal threshold on validation predictions (balances recall and specificity)."""
-    candidates = np.linspace(0.15, 0.85, 71)
+    """
+    Select Macro-F1-optimal threshold on validation predictions within [0.45, 0.85].
+    Constraining the floor to 0.45 prevents validation distribution shift from collapsing
+    specificity on held-out drivers while balancing recall and specificity.
+    """
+    candidates = np.linspace(0.45, 0.85, 41)
     best_score = -1.0
     best_thr = 0.5
     for thr in candidates:

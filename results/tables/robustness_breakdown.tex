@@ -1,22 +1,24 @@
 \begin{table}[htbp]
 \centering
-\caption{Robustness breakdown across real NTHU-DDD eyewear/behavior labels and clearly labeled synthetic augmentations.}
+\caption{Robustness breakdown across real NTHU-DDD eyewear labels and clearly labeled full-test synthetic augmentations.}
 \label{tab:robustness}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllrrrrrrr}
+\begin{tabular}{llllrrrrrrr}
 \toprule
-Source & Category & Condition & Windows & accuracy & precision & recall & specificity & f1 & roc\_auc \\
+Model & Source & Category & Condition & Windows & accuracy & precision & recall & specificity & f1 & roc\_auc \\
 \midrule
-Real (NTHU-DDD) & Eyewear & glasses & 961 & 0.584800 & 0.591800 & 0.910100 & 0.138300 & 0.717200 & 0.714400 \\
-Real (NTHU-DDD) & Eyewear & noglasses & 1152 & 0.503500 & 0.498600 & 0.964900 & 0.053200 & 0.657500 & 0.741400 \\
-Real (NTHU-DDD) & Behavior / Movement & nonsleepyCombination & 762 & 0.108900 & 0.000000 & 0.000000 & 0.108900 & 0.000000 & NaN \\
-Real (NTHU-DDD) & Behavior / Movement & sleepyCombination & 579 & 0.839400 & 0.900000 & 0.925700 & 0.000000 & 0.912700 & 0.722900 \\
-Real (NTHU-DDD) & Behavior / Movement & slowBlinkWithNodding & 399 & 0.877200 & 0.876600 & 1.000000 & 0.039200 & 0.934200 & 0.755700 \\
-Real (NTHU-DDD) & Behavior / Movement & yawning & 373 & 0.597900 & 0.650000 & 0.877000 & 0.016500 & 0.746600 & 0.462300 \\
-Real (Clean Ref Subset) & Lighting / Noise / Occlusion & clean\_subset\_ref & 369 & 0.468800 & 0.421400 & 0.917800 & 0.174900 & 0.577600 & 0.606700 \\
-Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_low\_light & 369 & 0.393000 & 0.368200 & 0.746600 & 0.161400 & 0.493200 & 0.448100 \\
-Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_gaussian\_noise & 369 & 0.596200 & 0.492300 & 0.657500 & 0.556100 & 0.563000 & 0.634600 \\
-Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_occlusion\_patch & 369 & 0.748000 & 0.907700 & 0.404100 & 0.973100 & 0.559200 & 0.914000 \\
+GRU+XGBoost (Proposed) & Real (NTHU-DDD) & Overall Clean Reference & all\_test\_005 & 2113 & 0.561300 & 0.558100 & 0.845300 & 0.237900 & 0.672300 & 0.723300 \\
+GRU+XGBoost (Proposed) & Real (NTHU-DDD) & Eyewear & glasses & 961 & 0.581700 & 0.603500 & 0.807600 & 0.271600 & 0.690800 & 0.714400 \\
+GRU+XGBoost (Proposed) & Real (NTHU-DDD) & Eyewear & noglasses & 1152 & 0.544300 & 0.522900 & 0.882200 & 0.214400 & 0.656600 & 0.741400 \\
+XGBoost (Window Stats) & Real (NTHU-DDD) & Overall Clean Reference & all\_test\_005 & 2113 & 0.760100 & 0.712200 & 0.921800 & 0.575900 & 0.803600 & 0.854100 \\
+XGBoost (Window Stats) & Real (NTHU-DDD) & Eyewear & glasses & 961 & 0.706600 & 0.697400 & 0.870500 & 0.481500 & 0.774400 & 0.815600 \\
+XGBoost (Window Stats) & Real (NTHU-DDD) & Eyewear & noglasses & 1152 & 0.804700 & 0.725700 & 0.971900 & 0.641500 & 0.831000 & 0.887800 \\
+GRU+XGBoost (Proposed) & Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_low\_light & 2113 & 0.559900 & 0.557100 & 0.845300 & 0.234800 & 0.671600 & 0.681600 \\
+XGBoost (Window Stats) & Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_low\_light & 2113 & 0.755800 & 0.766900 & 0.777800 & 0.730800 & 0.772300 & 0.829800 \\
+GRU+XGBoost (Proposed) & Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_gaussian\_noise & 2113 & 0.645500 & 0.661800 & 0.683600 & 0.602200 & 0.672500 & 0.736000 \\
+XGBoost (Window Stats) & Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_gaussian\_noise & 2113 & 0.687600 & 0.715900 & 0.685300 & 0.690300 & 0.700300 & 0.775600 \\
+GRU+XGBoost (Proposed) & Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_occlusion\_patch & 2113 & 0.591100 & 0.978000 & 0.237300 & 0.993900 & 0.382000 & 0.746700 \\
+XGBoost (Window Stats) & Synthetic Augmentation & Lighting / Noise / Occlusion & synthetic\_occlusion\_patch & 2113 & 0.758600 & 0.776300 & 0.768000 & 0.748000 & 0.772100 & 0.781900 \\
 \bottomrule
 \end{tabular}
 }

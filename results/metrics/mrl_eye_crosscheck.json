@@ -1,6 +1,41 @@
 {
   "scope_disclaimer": "MRL Eye Dataset is used ONLY to cross-check the auxiliary eye-state CNN component (open vs. closed eye crop classification) on its 22 train / 8 val / 7 test subject-disjoint split. It is NOT used as evidence of temporal driver drowsiness detection.",
   "available_in_legacy_repo": true,
+  "legacy_training_metadata": {
+    "device": "cpu",
+    "epochs": 10,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "validation_samples": 17955,
+    "test_samples": 6499,
+    "legacy_wall_clock_time_logged": false,
+    "note": "Legacy report logged device='cpu' and 10 epochs but omitted total training time; mrlEyes_2018_01.zip is not stored locally."
+  },
+  "eye_cnn_cpu_timing_benchmark": {
+    "parameters": 23812,
+    "measured_batch256_train_step_ms_on_cpu": 353.93,
+    "estimated_10_epoch_cpu_time_sec_at_44k_samples": 608.8,
+    "hardware_used_for_benchmark": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python_version": "3.14.3",
+      "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+      "physical_cores": 4,
+      "logical_cores": 8,
+      "ram_total_gb": 7.73,
+      "gpu_available": false,
+      "gpu_name": "None (CPU only)",
+      "torch_threads_configured": 4,
+      "versions": {
+        "torch": "2.13.0+cpu",
+        "xgboost": "3.4.1",
+        "scikit_learn": "1.9.1",
+        "mediapipe": "0.10.35",
+        "opencv": "5.0.0",
+        "numpy": "2.5.4"
+      }
+    }
+  },
   "mrl_eye_cnn": {
     "accuracy": 0.8975,
     "precision_closed": 0.8011,

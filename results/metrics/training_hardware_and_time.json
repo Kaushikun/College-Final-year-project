@@ -18,6 +18,6 @@
       "numpy": "2.5.4"
     }
   },
-  "total_3seed_comparison_train_time_sec": 232.15,
+  "total_3seed_comparison_train_time_sec": 260.8,
   "note": "All models trained on CPU (no CUDA GPU present on this machine)."
 }

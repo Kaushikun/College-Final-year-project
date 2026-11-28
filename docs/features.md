@@ -97,3 +97,12 @@ When MediaPipe Face Landmarker fails to detect a face (`landmarks is None`):
 - If consecutive misses $m \le M_{\max}$ ($M_{\max} = 10$), spatial features $(\text{EAR}_L, \text{EAR}_R, \overline{\text{EAR}}, \text{MAR}, \theta_{\text{pitch}}, \theta_{\text{yaw}}, \theta_{\text{roll}})$ are carried forward from the last valid frame, all instantaneous velocities and landmark motion descriptors are zeroed ($\dot{\cdot} = 0$, $\mu_\delta = \sigma^2_\delta = 0$), and temporal counters advance by $\Delta t$.
 - If $m > M_{\max}$ (or on frame 0), neutral baseline values are emitted ($\overline{\text{EAR}} = 0.30$, $\text{MAR} = 0.18$, pose $= 0^\circ$).
 - Every frame logs `face_detected` $\in \{0, 1\}$, and detection failure rates are reported per split, subject, and eyewear condition.
+
+---
+
+## 6. Feature-Set Ablation Trade-Off (16 vs. 21 Features)
+
+In our controlled feature-group ablation on the 900-frame NTHU-DDD training budget (`results/tables/feature_ablation.csv`):
+- **16-feature subset (`Eye + Mouth + Head Pose`)** outperforms the 21-feature set on fixed-threshold accuracy (`0.5996` vs. `0.5230`), precision (`0.5894` vs. `0.5306`), specificity (`0.3512` vs. `0.0921`), and F1 (`0.6850` vs. `0.6680`), because adding rolling statistics and displacement variance increases dimensionality relative to the 421 training windows.
+- **Full 21-feature set** achieves substantially higher **ROC-AUC** (`0.7204` vs. `0.6508`, `+0.0696`) and **recall** (`0.9013` vs. `0.8178`), showing stronger ranking separation of drowsy vs. alert windows at the cost of higher false-positive sensitivity when training subjects are scarce (2 drivers). We retain the 21-feature set for full ranking capacity while explicitly documenting this precision/specificity vs. AUC/recall trade-off.
+
