@@ -1,0 +1,104 @@
+{
+  "dataset": "MRL Eye Dataset",
+  "architecture": "CNN logit + HOG LinearSVC score -> validation-trained LogisticRegression",
+  "claim_boundary": "Subject-disjoint eye-state classification only; not a driver-drowsiness result.",
+  "device": "cpu",
+  "seed": 42,
+  "cnn_horizontal_flip_tta": {
+    "validation": {
+      "accuracy": 0.9265,
+      "precision_closed": 0.9082,
+      "recall_closed": 0.9485,
+      "f1_closed": 0.9279,
+      "roc_auc_open": 0.9712,
+      "decision_threshold": 0.085175,
+      "confusion_matrix": [
+        [
+          8496,
+          461
+        ],
+        [
+          859,
+          8139
+        ]
+      ]
+    },
+    "test": {
+      "accuracy": 0.9028,
+      "precision_closed": 0.8149,
+      "recall_closed": 0.9439,
+      "f1_closed": 0.8747,
+      "roc_auc_open": 0.9775,
+      "decision_threshold": 0.085175,
+      "confusion_matrix": [
+        [
+          2206,
+          131
+        ],
+        [
+          501,
+          3661
+        ]
+      ]
+    }
+  },
+  "validation": {
+    "accuracy": 0.9322,
+    "precision_closed": 0.9129,
+    "recall_closed": 0.9552,
+    "f1_closed": 0.9336,
+    "roc_auc_open": 0.9812,
+    "decision_threshold": 0.561654,
+    "confusion_matrix": [
+      [
+        8556,
+        401
+      ],
+      [
+        816,
+        8182
+      ]
+    ]
+  },
+  "test": {
+    "accuracy": 0.8861,
+    "precision_closed": 0.7829,
+    "recall_closed": 0.9457,
+    "f1_closed": 0.8566,
+    "roc_auc_open": 0.9765,
+    "decision_threshold": 0.561654,
+    "confusion_matrix": [
+      [
+        2210,
+        127
+      ],
+      [
+        613,
+        3549
+      ]
+    ]
+  },
+  "model_path": "results/mrl_eye/mrl_eye_cnn_hog_ensemble.pkl",
+  "selected_live_eye_state_configuration": {
+    "method": "CNN with horizontal-flip test-time augmentation",
+    "settings_path": "results/mrl_eye/mrl_eye_state_cnn_tta.json",
+    "test": {
+      "accuracy": 0.9028,
+      "precision_closed": 0.8149,
+      "recall_closed": 0.9439,
+      "f1_closed": 0.8747,
+      "roc_auc_open": 0.9775,
+      "decision_threshold": 0.085175,
+      "confusion_matrix": [
+        [
+          2206,
+          131
+        ],
+        [
+          501,
+          3661
+        ]
+      ]
+    }
+  }
+}

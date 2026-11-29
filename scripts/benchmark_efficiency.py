@@ -38,7 +38,7 @@ from src.models.sequence_models import (
     TemporalTransformerEncoder,
     summarize_window_stats,
 )
-from src.utils import get_system_metadata, load_config, resolve_path, save_json
+from src.utils import get_system_metadata, load_config, resolve_path, save_json, to_repo_relative
 
 
 def _latency_stats(ms_samples: list[float]) -> dict[str, float]:
@@ -306,7 +306,7 @@ def main() -> None:
 
     report = {
         "system_metadata": get_system_metadata(num_threads=n_threads),
-        "sample_frame_source": sample_source,
+        "sample_frame_source": to_repo_relative(sample_source),
         "peak_rss_memory_mb": round(peak_rss_mb, 2),
         "thermals": {"before": thermal_before, "after": thermal_after},
         "warmup_runs": warmup,

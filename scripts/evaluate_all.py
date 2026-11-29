@@ -88,9 +88,11 @@ def _extract_corrupted_chunk(args_tuple):
     return f_mat, g_mat, det_arr
 
 
-def _benchmark_eye_cnn_cpu(legacy_root: Path) -> dict:
+def _benchmark_eye_cnn_cpu(mrl_local_dir: Path, legacy_root: Path) -> dict:
     """Measure EyeStateCNN parameter count and 1-epoch CPU throughput benchmark."""
-    ckpt_path = legacy_root / "results" / "models" / "mrl_eye_state_cnn.pt"
+    ckpt_path = mrl_local_dir / "mrl_eye_state_cnn.pt"
+    if not ckpt_path.is_file():
+        ckpt_path = legacy_root / "results" / "models" / "mrl_eye_state_cnn.pt"
     n_params = None
     if ckpt_path.is_file():
         ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
@@ -131,6 +133,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Stage 5: Evaluate metrics, plots, significance, robustness.")
     parser.add_argument("--config", type=str, default=None)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--skip-robustness", action="store_true", help="Skip re-running synthetic MediaPipe corruptions and reuse existing robustness outputs.")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -216,8 +219,6 @@ def main() -> None:
                 "Delta_F1_95CI": f"[{res['f1_diff_ci95_low']:.4f}, {res['f1_diff_ci95_high']:.4f}]",
                 "Delta_AUC_Mean": round(res["mean_auc_diff"], 4),
                 "Delta_AUC_95CI": f"[{res['auc_diff_ci95_low']:.4f}, {res['auc_diff_ci95_high']:.4f}]",
-                "Paired_t_p": f"{res['paired_t_pvalue']:.4e}",
-                "Wilcoxon_p": f"{res['wilcoxon_pvalue']:.4e}",
             }
         )
     df_sig = pd.DataFrame(sig_rows)
@@ -225,152 +226,159 @@ def main() -> None:
     save_latex_table(
         df_sig,
         tables_dir / "statistical_significance.tex",
-        caption="Segment-block bootstrap (1000 resamples) and paired statistical tests comparing Proposed GRU+XGBoost against each baseline.",
+        caption="Segment-block bootstrap (1000 resamples, 95\\% CI) comparing Proposed GRU+XGBoost against each baseline.",
         label="tab:statistical_significance",
     )
 
-    # 4. Clean Robustness Breakdown:
-    #    - Real NTHU-DDD evidence: glasses vs noglasses (both classes balanced on test subject 005)
-    #    - Full-test clean reference + Clearly Labeled Synthetic Augmentations on ALL 5,953 test frames (2,113 windows)
-    rob_rows = []
-    stats_name = "XGBoost (Window Stats)"
-    for mdl_label in (prop_name, stats_name):
-        # Full clean held-out test reference
-        mc_clean = compute_classification_metrics(y_test, probs_map[mdl_label], thresholds[mdl_label])
-        rob_rows.append(
-            {
-                "Model": mdl_label,
-                "Source": "Real (NTHU-DDD)",
-                "Category": "Overall Clean Reference",
-                "Condition": "all_test_005",
-                "Windows": int(len(y_test)),
-                "Face_Detect_Rate": 0.9976,
-                **{k: round(v, 4) if isinstance(v, float) else v for k, v in mc_clean.items()},
-            }
-        )
-        # Real eyewear subsets (glasses vs noglasses — both classes balanced)
-        for ew in sorted(meta_test["eyewear"].unique()):
-            mask = (meta_test["eyewear"] == ew).to_numpy()
-            m = compute_classification_metrics(y_test[mask], probs_map[mdl_label][mask], thresholds[mdl_label])
+    if not args.skip_robustness:
+        # 4. Clean Robustness Breakdown:
+        #    - Real NTHU-DDD evidence: glasses vs noglasses (both classes balanced on test subject 005)
+        #    - Full-test clean reference + Clearly Labeled Synthetic Augmentations on ALL 5,953 test frames (2,113 windows)
+        rob_rows = []
+        stats_name = "XGBoost (Window Stats)"
+        for mdl_label in (prop_name, stats_name):
+            # Full clean held-out test reference
+            mc_clean = compute_classification_metrics(y_test, probs_map[mdl_label], thresholds[mdl_label])
             rob_rows.append(
                 {
                     "Model": mdl_label,
                     "Source": "Real (NTHU-DDD)",
-                    "Category": "Eyewear",
-                    "Condition": ew,
-                    "Windows": int(mask.sum()),
-                    "Face_Detect_Rate": None,
-                    **{k: round(v, 4) if isinstance(v, float) else v for k, v in m.items()},
+                    "Category": "Overall Clean Reference",
+                    "Condition": "all_test_005",
+                    "Windows": int(len(y_test)),
+                    "Face_Detect_Rate": 0.9976,
+                    **{k: round(v, 4) if isinstance(v, float) else v for k, v in mc_clean.items()},
                 }
             )
+            # Real eyewear subsets (glasses vs noglasses — both classes balanced)
+            for ew in sorted(meta_test["eyewear"].unique()):
+                mask = (meta_test["eyewear"] == ew).to_numpy()
+                m = compute_classification_metrics(y_test[mask], probs_map[mdl_label][mask], thresholds[mdl_label])
+                rob_rows.append(
+                    {
+                        "Model": mdl_label,
+                        "Source": "Real (NTHU-DDD)",
+                        "Category": "Eyewear",
+                        "Condition": ew,
+                        "Windows": int(mask.sum()),
+                        "Face_Detect_Rate": None,
+                        **{k: round(v, 4) if isinstance(v, float) else v for k, v in m.items()},
+                    }
+                )
 
-    # Load trained models for full-test synthetic corruption re-extraction
-    scaler = joblib.load(models_dir / "scaler.pkl")
-    ckpt = torch.load(models_dir / "proposed_gru_encoder.pt", map_location="cpu", weights_only=True)
-    gru = GRUEncoder(ckpt["input_dim"], ckpt["hidden_dim"], ckpt["num_layers"], ckpt["dropout"])
-    gru.load_state_dict(ckpt["model_state_dict"])
-    gru.eval()
-    xgb_head = xgb.XGBClassifier()
-    xgb_head.load_model(str(models_dir / "proposed_xgb_head.json"))
-    prop_thr = float(ckpt["threshold"])
+        # Load trained models for full-test synthetic corruption re-extraction
+        scaler = joblib.load(models_dir / "scaler.pkl")
+        ckpt = torch.load(models_dir / "proposed_gru_encoder.pt", map_location="cpu", weights_only=True)
+        gru = GRUEncoder(ckpt["input_dim"], ckpt["hidden_dim"], ckpt["num_layers"], ckpt["dropout"])
+        gru.load_state_dict(ckpt["model_state_dict"])
+        gru.eval()
+        xgb_head = xgb.XGBClassifier()
+        xgb_head.load_model(str(models_dir / "proposed_xgb_head.json"))
+        prop_thr = float(ckpt["threshold"])
 
-    stats_xgb = xgb.XGBClassifier()
-    stats_xgb.load_model(str(models_dir / "baseline_stats_xgb.json"))
-    stats_thr = float(thresholds[stats_name])
+        stats_xgb = xgb.XGBClassifier()
+        stats_xgb.load_model(str(models_dir / "baseline_stats_xgb.json"))
+        stats_thr = float(thresholds[stats_name])
 
-    df_full = pd.read_csv(resolve_path(cfg["paths"]["manifests_dir"]) / "nthu_full_frames.csv", dtype={"subject_id": str})
-    df_test_frames = df_full[df_full["split"] == "test"].sort_values(["clip_id", "frame_idx"]).reset_index(drop=True)
+        df_full = pd.read_csv(resolve_path(cfg["paths"]["manifests_dir"]) / "nthu_full_frames.csv", dtype={"subject_id": str})
+        df_test_frames = df_full[df_full["split"] == "test"].sort_values(["clip_id", "frame_idx"]).reset_index(drop=True)
 
-    feat_cfg = cfg["features"]
-    nominal_fps = float(cfg["data_prep"]["nominal_fps"])
-    w_len = int(cfg["data_prep"]["default_window_length"])
-    s_ev = int(cfg["data_prep"]["stride_eval"])
-    task_path = cfg["paths"]["face_landmarker_task"]
+        feat_cfg = cfg["features"]
+        nominal_fps = float(cfg["data_prep"]["nominal_fps"])
+        w_len = int(cfg["data_prep"]["default_window_length"])
+        s_ev = int(cfg["data_prep"]["stride_eval"])
+        task_path = cfg["paths"]["face_landmarker_task"]
 
-    # Partition full test frames by clip_id across workers
-    workers = max(1, min(args.workers, os.cpu_count() or 1))
-    clip_groups = [grp.to_dict("records") for _, grp in df_test_frames.groupby("clip_id", sort=True)]
-    chunks: list[list[dict]] = [[] for _ in range(min(workers, len(clip_groups)))]
-    chunk_sizes = [0] * len(chunks)
-    for grp_recs in sorted(clip_groups, key=len, reverse=True):
-        idx = int(np.argmin(chunk_sizes))
-        chunks[idx].extend(grp_recs)
-        chunk_sizes[idx] += len(grp_recs)
+        # Partition full test frames by clip_id across workers
+        workers = max(1, min(args.workers, os.cpu_count() or 1))
+        clip_groups = [grp.to_dict("records") for _, grp in df_test_frames.groupby("clip_id", sort=True)]
+        chunks: list[list[dict]] = [[] for _ in range(min(workers, len(clip_groups)))]
+        chunk_sizes = [0] * len(chunks)
+        for grp_recs in sorted(clip_groups, key=len, reverse=True):
+            idx = int(np.argmin(chunk_sizes))
+            chunks[idx].extend(grp_recs)
+            chunk_sizes[idx] += len(grp_recs)
 
-    for cond_idx, cond in enumerate(("synthetic_low_light", "synthetic_gaussian_noise", "synthetic_occlusion_patch")):
-        print(f"Evaluating full-test robustness under {cond} ({len(df_test_frames)} frames)...", flush=True)
-        with ProcessPoolExecutor(max_workers=len(chunks)) as ex:
-            payloads = [(c, cond, task_path, nominal_fps, feat_cfg, seed + cond_idx * 100 + w_i) for w_i, c in enumerate(chunks)]
-            res_list = list(ex.map(_extract_corrupted_chunk, payloads))
+        for cond_idx, cond in enumerate(("synthetic_low_light", "synthetic_gaussian_noise", "synthetic_occlusion_patch")):
+            print(f"Evaluating full-test robustness under {cond} ({len(df_test_frames)} frames)...", flush=True)
+            with ProcessPoolExecutor(max_workers=len(chunks)) as ex:
+                payloads = [(c, cond, task_path, nominal_fps, feat_cfg, seed + cond_idx * 100 + w_i) for w_i, c in enumerate(chunks)]
+                res_list = list(ex.map(_extract_corrupted_chunk, payloads))
 
-        all_recs = [rec for c in chunks for rec in c]
-        df_c = pd.DataFrame(all_recs)
-        f_mat = np.vstack([r[0] for r in res_list])
-        g_mat = np.vstack([r[1] for r in res_list])
-        det_arr = np.concatenate([r[2] for r in res_list])
+            all_recs = [rec for c in chunks for rec in c]
+            df_c = pd.DataFrame(all_recs)
+            f_mat = np.vstack([r[0] for r in res_list])
+            g_mat = np.vstack([r[1] for r in res_list])
+            det_arr = np.concatenate([r[2] for r in res_list])
 
-        sort_idx = np.lexsort((df_c["frame_idx"].to_numpy(), df_c["clip_id"].astype(str).to_numpy()))
-        df_c = df_c.iloc[sort_idx].reset_index(drop=True)
-        f_mat = f_mat[sort_idx]
-        g_mat = g_mat[sort_idx]
-        det_arr = det_arr[sort_idx]
+            sort_idx = np.lexsort((df_c["frame_idx"].to_numpy(), df_c["clip_id"].astype(str).to_numpy()))
+            df_c = df_c.iloc[sort_idx].reset_index(drop=True)
+            f_mat = f_mat[sort_idx]
+            g_mat = g_mat[sort_idx]
+            det_arr = det_arr[sort_idx]
 
-        X_c, _, y_c, _ = _extract_windows_for_indices(
-            np.ones(len(df_c), dtype=bool),
-            f_mat,
-            g_mat,
-            df_c["segment_id"].to_numpy(),
-            df_c["subject_id"].astype(str).to_numpy(),
-            df_c["clip_id"].astype(str).to_numpy(),
-            df_c["frame_idx"].to_numpy(),
-            df_c["label"].to_numpy(),
-            df_c["eyewear"].astype(str).to_numpy(),
-            df_c["behavior"].astype(str).to_numpy(),
-            w_len,
-            s_ev,
+            X_c, _, y_c, _ = _extract_windows_for_indices(
+                np.ones(len(df_c), dtype=bool),
+                f_mat,
+                g_mat,
+                df_c["segment_id"].to_numpy(),
+                df_c["subject_id"].astype(str).to_numpy(),
+                df_c["clip_id"].astype(str).to_numpy(),
+                df_c["frame_idx"].to_numpy(),
+                df_c["label"].to_numpy(),
+                df_c["eyewear"].astype(str).to_numpy(),
+                df_c["behavior"].astype(str).to_numpy(),
+                w_len,
+                s_ev,
+            )
+            X_c_norm = scaler.transform(X_c.reshape(-1, 21)).reshape(X_c.shape).astype(np.float32)
+
+            with torch.no_grad():
+                _, emb = gru(torch.tensor(X_c_norm, dtype=torch.float32))
+            hybrid = np.hstack([emb.numpy(), X_c_norm[:, -1, :], np.mean(X_c_norm, axis=1)])
+            p_prop = xgb_head.predict_proba(hybrid)[:, 1]
+            p_stat = stats_xgb.predict_proba(summarize_window_stats(X_c_norm))[:, 1]
+
+            for mdl_label, probs_c, thr_c in [(prop_name, p_prop, prop_thr), (stats_name, p_stat, stats_thr)]:
+                mc = compute_classification_metrics(y_c, probs_c, thr_c)
+                rob_rows.append(
+                    {
+                        "Model": mdl_label,
+                        "Source": "Synthetic Augmentation",
+                        "Category": "Lighting / Noise / Occlusion",
+                        "Condition": cond,
+                        "Windows": int(len(y_c)),
+                        "Face_Detect_Rate": round(float(det_arr.mean()), 4),
+                        **{k: round(v, 4) if isinstance(v, float) else v for k, v in mc.items()},
+                    }
+                )
+
+        df_rob = pd.DataFrame(rob_rows)
+        df_rob.to_csv(tables_dir / "robustness_breakdown.csv", index=False)
+        save_latex_table(
+            df_rob[["Model", "Source", "Category", "Condition", "Windows", "accuracy", "precision", "recall", "specificity", "f1", "roc_auc"]],
+            tables_dir / "robustness_breakdown.tex",
+            caption="Robustness breakdown across real NTHU-DDD eyewear labels and clearly labeled full-test synthetic augmentations.",
+            label="tab:robustness",
         )
-        X_c_norm = scaler.transform(X_c.reshape(-1, 21)).reshape(X_c.shape).astype(np.float32)
-
-        with torch.no_grad():
-            _, emb = gru(torch.tensor(X_c_norm, dtype=torch.float32))
-        hybrid = np.hstack([emb.numpy(), X_c_norm[:, -1, :], np.mean(X_c_norm, axis=1)])
-        p_prop = xgb_head.predict_proba(hybrid)[:, 1]
-        p_stat = stats_xgb.predict_proba(summarize_window_stats(X_c_norm))[:, 1]
-
-        for mdl_label, probs_c, thr_c in [(prop_name, p_prop, prop_thr), (stats_name, p_stat, stats_thr)]:
-            mc = compute_classification_metrics(y_c, probs_c, thr_c)
-            rob_rows.append(
-                {
-                    "Model": mdl_label,
-                    "Source": "Synthetic Augmentation",
-                    "Category": "Lighting / Noise / Occlusion",
-                    "Condition": cond,
-                    "Windows": int(len(y_c)),
-                    "Face_Detect_Rate": round(float(det_arr.mean()), 4),
-                    **{k: round(v, 4) if isinstance(v, float) else v for k, v in mc.items()},
-                }
-            )
-
-    df_rob = pd.DataFrame(rob_rows)
-    df_rob.to_csv(tables_dir / "robustness_breakdown.csv", index=False)
-    save_latex_table(
-        df_rob[["Model", "Source", "Category", "Condition", "Windows", "accuracy", "precision", "recall", "specificity", "f1", "roc_auc"]],
-        tables_dir / "robustness_breakdown.tex",
-        caption="Robustness breakdown across real NTHU-DDD eyewear labels and clearly labeled full-test synthetic augmentations.",
-        label="tab:robustness",
-    )
 
     # 5. MRL Eye Dataset cross-check (eye-state CNN component ONLY) + Hardware/Timing Audit
+    mrl_local_dir = results_dir / "mrl_eye"
     legacy_root = resolve_path(cfg["paths"]["legacy_repo_root"])
-    mrl_cnn_path = legacy_root / "results" / "metrics" / "mrl_eye_cnn_report.json"
-    mrl_ens_path = legacy_root / "results" / "metrics" / "mrl_eye_ensemble_report.json"
+    mrl_cnn_path = mrl_local_dir / "mrl_eye_cnn_report.json"
+    if not mrl_cnn_path.is_file():
+        mrl_cnn_path = legacy_root / "results" / "metrics" / "mrl_eye_cnn_report.json"
+    mrl_ens_path = mrl_local_dir / "mrl_eye_ensemble_report.json"
+    if not mrl_ens_path.is_file():
+        mrl_ens_path = legacy_root / "results" / "metrics" / "mrl_eye_ensemble_report.json"
     mrl_summary = {
         "scope_disclaimer": (
             "MRL Eye Dataset is used ONLY to cross-check the auxiliary eye-state CNN component "
             "(open vs. closed eye crop classification) on its 22 train / 8 val / 7 test subject-disjoint split. "
             "It is NOT used as evidence of temporal driver drowsiness detection."
         ),
-        "available_in_legacy_repo": mrl_cnn_path.is_file(),
+        "available_in_repo": mrl_cnn_path.is_file(),
+        "artifact_dir": "results/mrl_eye",
         "legacy_training_metadata": {
             "device": "cpu",
             "epochs": 10,
@@ -382,14 +390,17 @@ def main() -> None:
             "legacy_wall_clock_time_logged": False,
             "note": "Legacy report logged device='cpu' and 10 epochs but omitted total training time; mrlEyes_2018_01.zip is not stored locally.",
         },
-        "eye_cnn_cpu_timing_benchmark": _benchmark_eye_cnn_cpu(legacy_root),
+        "eye_cnn_cpu_timing_benchmark": _benchmark_eye_cnn_cpu(mrl_local_dir, legacy_root),
     }
     if mrl_cnn_path.is_file():
         with open(mrl_cnn_path, "r", encoding="utf-8") as f:
             mrl_summary["mrl_eye_cnn"] = json.load(f).get("test", {})
     if mrl_ens_path.is_file():
         with open(mrl_ens_path, "r", encoding="utf-8") as f:
-            mrl_summary["mrl_eye_tta_and_ensemble"] = json.load(f).get("selected_live_eye_state_configuration", {})
+            ens_cfg = json.load(f).get("selected_live_eye_state_configuration", {})
+        if "settings_path" in ens_cfg:
+            ens_cfg["settings_path"] = "results/mrl_eye/mrl_eye_state_cnn_tta.json"
+        mrl_summary["mrl_eye_tta_and_ensemble"] = ens_cfg
     save_json(mrl_summary, metrics_dir / "mrl_eye_crosscheck.json")
 
     print("=== STAGE 5: EVALUATION, ROBUSTNESS & SIGNIFICANCE COMPLETE ===")

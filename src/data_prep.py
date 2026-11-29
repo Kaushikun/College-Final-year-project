@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from src.leakage_check import run_leakage_audit
-from src.utils import resolve_path, save_json, set_all_seeds
+from src.utils import resolve_path, save_json, set_all_seeds, to_repo_relative
 
 
 CLASS_TO_LABEL = {"notdrowsy": 0, "drowsy": 1}
@@ -292,7 +292,7 @@ def prepare_all_data(cfg: dict[str, Any]) -> dict[str, Any]:
     save_json({"dataset": "NTHU-DDD (ikhlaselhamly/nthu-ddd)", "folds": loso_folds}, splits_dir / "loso_splits.json")
 
     split_summary = {
-        "dataset_root": str(dataset_root),
+        "dataset_root": to_repo_relative(dataset_root),
         "total_subjects_in_dataset": len(all_subjects),
         "all_subjects": all_subjects,
         "split_justification": (

@@ -1,5 +1,5 @@
 {
-  "dataset_root": "C:\\Users\\Kaushikan\\.cache\\kagglehub\\datasets\\ikhlaselhamly\\nthu-ddd\\versions\\1\\NTHU-DDD",
+  "dataset_root": "NTHU-DDD (kagglehub: ikhlaselhamly/nthu-ddd)",
   "total_subjects_in_dataset": 4,
   "all_subjects": [
     "001",

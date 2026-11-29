@@ -32,6 +32,15 @@ def resolve_path(path_str: str | Path) -> Path:
     return p if p.is_absolute() else (REPO_ROOT / p).resolve()
 
 
+def to_repo_relative(path: str | Path) -> str:
+    """Convert path inside REPO_ROOT to forward-slash relative path for portable JSON reports."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return p.name if p.name else str(p).replace("\\", "/")
+
+
 def set_all_seeds(seed: int = 42) -> None:
     """Fix Python, NumPy, and PyTorch random seeds for reproducibility."""
     os.environ["PYTHONHASHSEED"] = str(seed)

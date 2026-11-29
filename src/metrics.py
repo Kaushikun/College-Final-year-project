@@ -7,7 +7,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
@@ -61,8 +60,8 @@ def paired_bootstrap_significance(
     seed: int = 42,
 ) -> dict[str, Any]:
     """
-    Block-bootstrap (by segment_id when provided) 95% CIs on F1/AUC difference
-    and paired Wilcoxon/t-test p-value between proposed model and a baseline.
+    Block-bootstrap (by segment_id when provided) 95% CIs on F1/AUC differences
+    between the proposed model and a baseline (without inflated bootstrap p-values).
     """
     rng = np.random.default_rng(seed)
     y_true = np.asarray(y_true, dtype=int)
@@ -73,7 +72,7 @@ def paired_bootstrap_significance(
         seg_arr = np.asarray(segment_ids)
         groups = [np.where(seg_arr == s)[0] for s in np.unique(seg_arr)]
 
-    f1_prop_list, f1_base_list, diffs_f1, diffs_auc = [], [], [], []
+    diffs_f1, diffs_auc = [], []
     num_g = len(groups)
 
     for _ in range(n_bootstrap):
@@ -88,21 +87,11 @@ def paired_bootstrap_significance(
         f1_2 = f1_score(yt, p2, zero_division=0)
         auc_1 = roc_auc_score(yt, prob_proposed[idx])
         auc_2 = roc_auc_score(yt, prob_baseline[idx])
-        f1_prop_list.append(f1_1)
-        f1_base_list.append(f1_2)
         diffs_f1.append(f1_1 - f1_2)
         diffs_auc.append(auc_1 - auc_2)
 
     diffs_f1_arr = np.asarray(diffs_f1, dtype=float)
     diffs_auc_arr = np.asarray(diffs_auc, dtype=float)
-    if len(diffs_f1_arr) > 5 and np.std(diffs_f1_arr) > 1e-12:
-        _, p_ttest = stats.ttest_rel(f1_prop_list, f1_base_list)
-        try:
-            _, p_wilcoxon = stats.wilcoxon(f1_prop_list, f1_base_list)
-        except ValueError:
-            p_wilcoxon = 1.0
-    else:
-        p_ttest, p_wilcoxon = 1.0, 1.0
 
     return {
         "mean_f1_diff": float(np.mean(diffs_f1_arr)) if len(diffs_f1_arr) else 0.0,
@@ -111,8 +100,6 @@ def paired_bootstrap_significance(
         "mean_auc_diff": float(np.mean(diffs_auc_arr)) if len(diffs_auc_arr) else 0.0,
         "auc_diff_ci95_low": float(np.quantile(diffs_auc_arr, 0.025)) if len(diffs_auc_arr) else 0.0,
         "auc_diff_ci95_high": float(np.quantile(diffs_auc_arr, 0.975)) if len(diffs_auc_arr) else 0.0,
-        "paired_t_pvalue": float(p_ttest),
-        "wilcoxon_pvalue": float(p_wilcoxon),
         "n_valid_bootstraps": int(len(diffs_f1_arr)),
     }
 

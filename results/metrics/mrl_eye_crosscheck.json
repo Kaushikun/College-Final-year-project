@@ -1,6 +1,7 @@
 {
   "scope_disclaimer": "MRL Eye Dataset is used ONLY to cross-check the auxiliary eye-state CNN component (open vs. closed eye crop classification) on its 22 train / 8 val / 7 test subject-disjoint split. It is NOT used as evidence of temporal driver drowsiness detection.",
-  "available_in_legacy_repo": true,
+  "available_in_repo": true,
+  "artifact_dir": "results/mrl_eye",
   "legacy_training_metadata": {
     "device": "cpu",
     "epochs": 10,
@@ -14,8 +15,8 @@
   },
   "eye_cnn_cpu_timing_benchmark": {
     "parameters": 23812,
-    "measured_batch256_train_step_ms_on_cpu": 353.93,
-    "estimated_10_epoch_cpu_time_sec_at_44k_samples": 608.8,
+    "measured_batch256_train_step_ms_on_cpu": 510.05,
+    "estimated_10_epoch_cpu_time_sec_at_44k_samples": 877.3,
     "hardware_used_for_benchmark": {
       "os": "Windows-11-10.0.26300-SP0",
       "python_version": "3.14.3",
@@ -57,7 +58,7 @@
   },
   "mrl_eye_tta_and_ensemble": {
     "method": "CNN with horizontal-flip test-time augmentation",
-    "settings_path": "C:\\Users\\moham\\Music\\Desktop\\OneDrive\\Desktop\\project-final\\driver-drowsiness-detection\\results\\models\\mrl_eye_state_cnn_tta.json",
+    "settings_path": "results/mrl_eye/mrl_eye_state_cnn_tta.json",
     "test": {
       "accuracy": 0.9028,
       "precision_closed": 0.8149,

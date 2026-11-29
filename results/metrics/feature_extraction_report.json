@@ -23,6 +23,6 @@
     "slowBlinkWithNodding": 0.00145,
     "yawning": 0.0
   },
-  "csv_path": "C:\\Users\\Kaushikan\\Desktop\\final year projecct\\Driver-Drowsiness-ML-v2\\data\\features\\nthu_all_features.csv",
-  "npz_path": "C:\\Users\\Kaushikan\\Desktop\\final year projecct\\Driver-Drowsiness-ML-v2\\data\\features\\nthu_all_features.npz"
+  "csv_path": "data/features/nthu_all_features.csv",
+  "npz_path": "data/features/nthu_all_features.npz"
 }

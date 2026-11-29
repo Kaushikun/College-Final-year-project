@@ -1,0 +1,108 @@
+{
+  "dataset": "MRL Eye Dataset",
+  "architecture": "Three-block grayscale CNN (64x32)",
+  "device": "cpu",
+  "seed": 42,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5390951521839926,
+      "validation_accuracy": 0.7748,
+      "validation_f1_closed": 0.769
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3258851623372953,
+      "validation_accuracy": 0.8144,
+      "validation_f1_closed": 0.8198
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.23789548035440608,
+      "validation_accuracy": 0.769,
+      "validation_f1_closed": 0.7907
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.20027230656993625,
+      "validation_accuracy": 0.8414,
+      "validation_f1_closed": 0.8539
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.15280072816445067,
+      "validation_accuracy": 0.9147,
+      "validation_f1_closed": 0.9166
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.13843341899429487,
+      "validation_accuracy": 0.9045,
+      "validation_f1_closed": 0.9065
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.12224890308597271,
+      "validation_accuracy": 0.9121,
+      "validation_f1_closed": 0.9129
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.11613028090316449,
+      "validation_accuracy": 0.9209,
+      "validation_f1_closed": 0.9221
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.10829607200962048,
+      "validation_accuracy": 0.9259,
+      "validation_f1_closed": 0.9278
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.10454640554221381,
+      "validation_accuracy": 0.9121,
+      "validation_f1_closed": 0.9137
+    }
+  ],
+  "decision_threshold": 0.09961094772815716,
+  "validation": {
+    "accuracy": 0.9259,
+    "precision_closed": 0.9022,
+    "recall_closed": 0.9549,
+    "f1_closed": 0.9278,
+    "roc_auc_open": 0.9705,
+    "decision_threshold": 0.099611,
+    "confusion_matrix": [
+      [
+        8553,
+        404
+      ],
+      [
+        927,
+        8071
+      ]
+    ],
+    "classification_report": "              precision    recall  f1-score   support\n\n      closed       0.90      0.95      0.93      8957\n        open       0.95      0.90      0.92      8998\n\n    accuracy                           0.93     17955\n   macro avg       0.93      0.93      0.93     17955\nweighted avg       0.93      0.93      0.93     17955\n"
+  },
+  "test": {
+    "accuracy": 0.8975,
+    "precision_closed": 0.8011,
+    "recall_closed": 0.9512,
+    "f1_closed": 0.8697,
+    "roc_auc_open": 0.9774,
+    "decision_threshold": 0.099611,
+    "confusion_matrix": [
+      [
+        2223,
+        114
+      ],
+      [
+        552,
+        3610
+      ]
+    ],
+    "classification_report": "              precision    recall  f1-score   support\n\n      closed       0.80      0.95      0.87      2337\n        open       0.97      0.87      0.92      4162\n\n    accuracy                           0.90      6499\n   macro avg       0.89      0.91      0.89      6499\nweighted avg       0.91      0.90      0.90      6499\n"
+  },
+  "model_path": "results/mrl_eye/mrl_eye_state_cnn.pt"
+}

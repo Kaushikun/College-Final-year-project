@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.features import FEATURE_NAMES_21, TemporalFeatureState
 from src.landmarks import GRAPH_LANDMARK_INDICES, MediaPipeLandmarkExtractor
-from src.utils import load_config, resolve_path, save_json
+from src.utils import load_config, resolve_path, save_json, to_repo_relative
 
 
 def _process_clip_chunk(args_tuple):
@@ -176,8 +176,8 @@ def main() -> None:
         "failure_rate_by_subject": by_subject,
         "failure_rate_by_eyewear": by_eyewear,
         "failure_rate_by_behavior": by_behavior,
-        "csv_path": str(csv_path),
-        "npz_path": str(npz_path),
+        "csv_path": to_repo_relative(csv_path),
+        "npz_path": to_repo_relative(npz_path),
     }
     save_json(report, metrics_dir / "feature_extraction_report.json")
     print("=== STAGE 2: FEATURE EXTRACTION COMPLETE ===")
