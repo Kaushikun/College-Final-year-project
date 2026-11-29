@@ -5,8 +5,10 @@ project:
   num_threads: 4
 
 paths:
-  nthu_ddd_root: "C:/Users/Kaushikan/.cache/kagglehub/datasets/ikhlaselhamly/nthu-ddd/versions/1/NTHU-DDD"
+  # Override via NTHU_DDD_ROOT environment variable or place dataset under data/NTHU-DDD
+  nthu_ddd_root: "data/NTHU-DDD"
   face_landmarker_task: "assets/face_landmarker.task"
+  sample_frame: "assets/sample_frame.jpg"
   legacy_repo_root: "../Driver-Drowsiness-ML"
   data_dir: "data"
   manifests_dir: "data/manifests"

@@ -1,0 +1,19 @@
+# Raspberry Pi 5 (64-bit ARM / aarch64) Runtime Dependencies
+# Note: Use 64-bit Raspberry Pi OS (Python 3.11 or 3.12 recommended for prebuilt ARM64 wheels).
+# Verify `mediapipe`, `torch`, `xgboost`, and `opencv-python` import cleanly before deployment.
+
+numpy>=1.26.0,<2.3.0
+pandas>=2.2.0
+pyyaml>=6.0.1
+psutil>=6.0.0
+joblib>=1.4.0
+scikit-learn>=1.5.0
+xgboost>=2.1.0
+opencv-python>=4.10.0
+mediapipe>=0.10.14
+matplotlib>=3.9.0
+gpiozero>=2.0.1
+lgpio>=0.2.2.0
+
+# Optional (only needed if running `--model gru_xgb`; omit for lightest `stats_xgb` Pi deployment):
+torch>=2.3.0

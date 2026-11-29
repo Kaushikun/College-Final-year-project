@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -198,7 +199,15 @@ def prepare_all_data(cfg: dict[str, Any]) -> dict[str, Any]:
     seed = int(cfg["project"]["primary_seed"])
     set_all_seeds(seed)
 
-    dataset_root = resolve_path(cfg["paths"]["nthu_ddd_root"])
+    env_root = os.environ.get("NTHU_DDD_ROOT")
+    if env_root:
+        dataset_root = Path(env_root)
+    else:
+        dataset_root = resolve_path(cfg["paths"]["nthu_ddd_root"])
+        if not dataset_root.is_dir():
+            kaggle_fallback = Path.home() / ".cache" / "kagglehub" / "datasets" / "ikhlaselhamly" / "nthu-ddd" / "versions" / "1" / "NTHU-DDD"
+            if kaggle_fallback.is_dir():
+                dataset_root = kaggle_fallback
     manifests_dir = resolve_path(cfg["paths"]["manifests_dir"])
     splits_dir = resolve_path(cfg["paths"]["results_dir"]) / "splits"
     manifests_dir.mkdir(parents=True, exist_ok=True)

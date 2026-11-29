@@ -1,0 +1,77 @@
+project:
+  name: "Adaptive Lightweight Temporal Driver Drowsiness Detection (Raspberry Pi 5)"
+  seeds: [42, 123, 2026]
+  primary_seed: 42
+  num_threads: 4
+
+paths:
+  nthu_ddd_root: "data/NTHU-DDD"
+  face_landmarker_task: "assets/face_landmarker.task"
+  sample_frame: "assets/sample_frame.jpg"
+  legacy_repo_root: "../Driver-Drowsiness-ML"
+  data_dir: "data"
+  manifests_dir: "data/manifests"
+  features_dir: "data/features"
+  sequences_dir: "data/sequences"
+  results_dir: "results"
+  pi_results_dir: "results/pi"
+
+camera:
+  index: 0
+  width: 640
+  height: 480
+  fps: 30
+
+data_prep:
+  split:
+    train_subjects: ["001", "002"]
+    val_subjects: ["006"]
+    test_subjects: ["005"]
+  max_frame_gap: 15
+  nominal_fps: 30.0
+  train_budget_frames: 900
+  min_run_length: 45
+  window_lengths: [15, 30, 45]
+  default_window_length: 30
+  stride_train: 1
+  stride_eval: 2
+
+features:
+  dim: 21
+  ear_threshold: 0.21
+  mar_threshold: 0.60
+  ear_consec_frames: 3
+  perclos_window_sec: 10.0
+  rolling_window_frames: 15
+  no_face_policy: "carry_forward_and_flag"
+  max_missing_streak: 10
+
+inference:
+  # stats_xgb: lightest & highest accuracy/AUC model (no PyTorch runtime needed)
+  # gru_xgb: 2-layer GRU + XGBoost hybrid
+  model_backend: "stats_xgb"
+
+atds:
+  alpha: 0.35
+  threshold: 0.60
+  sustained_seconds: 1.5
+  cooldown_seconds: 6.0
+
+hardware:
+  gpio:
+    enabled: true
+    # BCM pin numbers:
+    # - buzzer_pin drives an NPN transistor (2N2222 / BC547) via ~1 kOhm base resistor
+    # - led_pin drives an LED via 220-330 Ohm series resistor
+    buzzer_pin: 17
+    led_pin: 27
+    active_high: true
+    pulse_seconds: 0.5
+  audio:
+    enabled: true
+    wav_path: "assets/alert.wav"
+
+benchmark:
+  warmup_runs: 20
+  timed_runs: 200
+  cpu_threads: 4
